@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PetShop Pro</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #0b1020 0%, #111827 45%, #1f1147 100%);
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-strong: rgba(30, 41, 59, 0.92);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #7c3aed;
+      --primary-2: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #3b82f6;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      --input: rgba(15, 23, 42, 0.9);
+    }
+
+    body.light {
+      --bg: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #e0f2fe 100%);
+      --surface: rgba(255, 255, 255, 0.82);
+      --surface-strong: rgba(255, 255, 255, 0.95);
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.08);
+      --primary: #6d28d9;
+      --primary-2: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --info: #2563eb;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      --input: rgba(248, 250, 252, 0.95);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: rgba(15, 23, 42, 0.92);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .sidebar-logo {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .sidebar-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .menu-item:hover {
+      background: rgba(124, 58, 237, 0.12);
+      border-color: rgba(124, 58, 237, 0.25);
+    }
+
+    .menu-item.active {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      border-color: transparent;
+    }
+
+    .sidebar-exit {
+      width: 100%;
+    }
+
+    .main-content {
+      width: 100%;
+      min-width: 0;
+      padding: 28px;
+    }
+
+    .main-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.14);
+      color: #c4b5fd;
+      border: 1px solid rgba(196, 181, 253, 0.18);
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    body.light .brand-badge {
+      color: #6d28d9;
+      background: rgba(109, 40, 217, 0.08);
+      border-color: rgba(109, 40, 217, 0.12);
+    }
+
+    .topbar h1 {
+      margin: 8px 0 6px;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .topbar p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      width: 100%;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      animation: rise 0.45s ease;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .subtitulo {
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      transition: 0.25s ease;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-4px);
+    }
+
+    .stat-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box strong {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(320px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .full-width {
+      width: 100%;
+    }
+
+    h2, h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      letter-spacing: -0.03em;
+    }
+
+    .topo-dashboard {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px 16px;
+      margin: 8px 0;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+      transition: 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(124, 58, 237, 0.55);
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12);
+    }
+
+    .actions-row,
+    .acoes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      padding: 12px 18px;
+      border-radius: 16px;
+      cursor: pointer;
+      color: white;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+    .btn-green { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .btn-yellow { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .btn-gray { background: linear-gradient(135deg, #475569, #334155); }
+
+    #mensagem {
+      margin-top: 14px;
+      font-weight: bold;
+      min-height: 20px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pet-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pet-topo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icone-pet {
+      font-size: 24px;
+    }
+
+    .pet-info strong {
+      font-size: 18px;
+    }
+
+    .pet-tag,
+    .status-badge,
+    .tipo-badge {
+      width: fit-content;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pet-tag {
+      background: rgba(59, 130, 246, 0.12);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .status-agendado {
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .status-concluido {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.25);
+    }
+
+    .status-cancelado {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .tipos-lista {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tipo-badge {
+      background: rgba(124, 58, 237, 0.12);
+      color: #d8b4fe;
+      border: 1px solid rgba(124, 58, 237, 0.22);
+    }
+
+    body.light .tipo-badge {
+      color: #6d28d9;
+    }
+
+    .vazio {
+      text-align: center;
+      color: var(--muted);
+      padding: 22px;
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+      background: var(--surface-strong);
+    }
+
+    canvas {
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.35);
+      border-radius: 18px;
+      padding: 10px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-acoes {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1200px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .main-content {
+        padding: 18px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar h1 {
+        font-size: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-logo">🐶 PetShop Moritta</div>
+        <div class="sidebar-sub">Management Panel</div>
+
+        <nav class="menu">
+          <button class="menu-item active" onclick="irParaSecao('sec-dashboard', this)">🏠 Dashboard</button>
+          <button class="menu-item" onclick="irParaSecao('sec-pets', this)">🐾 Pets</button>
+          <button class="menu-item" onclick="irParaSecao('sec-agendamentos', this)">🛁 Agendamentos</button>
+          <button class="menu-item" onclick="irParaSecao('sec-relatorios', this)">📊 Relatórios</button>
+          <button class="menu-item" onclick="toggleTema()">🌙 / ☀️ Tema</button>
+        </nav>
+      </div>
+
+      <button class="btn-red sidebar-exit" onclick="logout()">Sair</button>
+    </aside>
+
+    <main class="main-content">
+      <div class="main-inner">
+        <div class="topbar">
+          <div class="brand-badge">GERENCIAMENTO PETSHOP</div>
+          <h1>PetShop Moritta</h1>
+          <p>Painel moderno para gerenciar pets e agendamentos</p>
+        </div>
+
+        <div id="loginCard" class="card">
+          <div class="logo">🐶 PetMoritta</div>
+          <p class="subtitulo">Faça login ou crie sua conta</p>
+
+          <input type="email" id="email" placeholder="Digite seu email">
+          <input type="password" id="senha" placeholder="Digite sua senha">
+
+          <div class="actions-row">
+            <button class="btn-green" onclick="register()">Cadastrar</button>
+            <button class="btn-purple" onclick="login()">Entrar</button>
+          </div>
+
+          <div id="mensagem"></div>
+        </div>
+
+        <div id="dashboard" class="hidden">
+          <div id="sec-dashboard" class="card full-width">
+            <div class="topo-dashboard">
+              <div>
+                <h2>Dashboard do PetShop</h2>
+                <p>Gerencie pets, visualize estatísticas e acompanhe os tipos cadastrados.</p>
+              </div>
+              <button class="btn-red" onclick="logout()">Sair</button>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat-box">
+              <span>Total de pets</span>
+              <strong id="totalPets">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>Total de tipos</span>
+              <strong id="totalTipos">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>Resultado da busca</span>
+              <strong id="resultadoBusca">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>Tipo mais comum</span>
+              <strong id="tipoMaisComum">-</strong>
+            </div>
+          </div>
+
+          <div id="sec-pets" class="grid">
+            <div class="card">
+              <h3 id="tituloFormulario">Cadastrar Pet</h3>
+              <input type="text" id="nome" placeholder="Nome do pet">
+              <select id="tipo">
+                <option value="">Selecione o tipo do pet</option>
+                <option value="Cachorro">Cachorro</option>
+                <option value="Gato">Gato</option>
+                <option value="Pássaro">Pássaro</option>
+                <option value="Coelho">Coelho</option>
+                <option value="Hamster">Hamster</option>
+                <option value="Peixe">Peixe</option>
+                <option value="Outro">Outro</option>
+              </select>
+              <input type="text" id="dono" placeholder="Nome do dono">
+
+              <div class="actions-row">
+                <button id="btnSalvar" class="btn-purple" onclick="salvarPet()">Cadastrar Pet</button>
+                <button id="btnCancelarEdicao" class="btn-gray hidden" onclick="cancelarEdicao()">Cancelar edição</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Buscar Pet</h3>
+              <input type="text" id="busca" placeholder="Digite o nome do pet" oninput="filtrarPets()">
+              <button class="btn-gray" onclick="limparBusca()">Limpar busca</button>
+            </div>
+          </div>
+
+          <div id="sec-relatorios" class="grid">
+            <div class="card">
+              <h3>Contagem por tipo</h3>
+              <div id="tiposLista" class="tipos-lista"></div>
+            </div>
+
+            <div class="card">
+              <h3>Gráfico de pets</h3>
+              <canvas id="graficoPets"></canvas>
+            </div>
+          </div>
+
+          <div id="sec-agendamentos" class="card full-width">
+            <h3>Agendar banho/tosa</h3>
+            <input type="text" id="agPetNome" placeholder="Nome do pet">
+
+            <select id="agServico">
+              <option value="">Selecione o serviço</option>
+              <option value="Banho">Banho</option>
+              <option value="Tosa">Tosa</option>
+              <option value="Banho e Tosa">Banho e Tosa</option>
+            </select>
+
+            <input type="date" id="agData">
+            <input type="time" id="agHorario">
+            <input type="text" id="agObservacao" placeholder="Observação (opcional)">
+
+            <select id="agStatus">
+              <option value="Agendado">Agendado</option>
+              <option value="Concluído">Concluído</option>
+              <option value="Cancelado">Cancelado</option>
+            </select>
+
+            <button class="btn-purple" onclick="addAgendamento()">Agendar</button>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <h3>Filtrar agendamentos por data</h3>
+              <input type="date" id="filtroData" oninput="filtrarAgendamentosPorData()">
+              <button class="btn-gray" onclick="limparFiltroData()">Limpar filtro</button>
+            </div>
+
+            <div class="card">
+              <h3>Agendamentos de hoje</h3>
+              <ul id="agendamentosHoje"></ul>
+            </div>
+          </div>
+
+          <div class="card full-width">
+            <h3>Próximos agendamentos</h3>
+            <ul id="listaAgendamentos"></ul>
+          </div>
+
+          <div class="card full-width">
+            <h3>Lista de Pets</h3>
+            <ul id="lista"></ul>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay">
+    <div class="modal">
+      <h3 id="modalTitulo">Aviso</h3>
+      <p id="modalTexto">Mensagem</p>
+      <div class="modal-acoes" id="modalAcoes"></div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("token") || "";
+    let petsGlobal = [];
+    let agendamentosGlobal = [];
+    let grafico = null;
+    let editandoPetId = null;
+
+    const loginCard = document.getElementById("loginCard");
+    const dashboard = document.getElementById("dashboard");
+    const mensagem = document.getElementById("mensagem");
+
+    function irParaSecao(id, botao) {
+      const secao = document.getElementById(id);
+
+      if (secao) {
+        secao.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+
+      document.querySelectorAll(".menu-item").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      if (botao) {
+        botao.classList.add("active");
+      }
+    }
+
+    function toggleTema() {
+      document.body.classList.toggle("light");
+
+      if (document.body.classList.contains("light")) {
+        localStorage.setItem("tema", "light");
+      } else {
+        localStorage.setItem("tema", "dark");
+      }
+
+      if (petsGlobal.length > 0) {
+        gerarGrafico(petsGlobal);
+      }
+    }
+
+    (function carregarTema() {
+      const tema = localStorage.getItem("tema");
+      if (tema === "light") {
+        document.body.classList.add("light");
+      }
+    })();
+
+    function mostrarMensagem(texto, cor = "lime") {
+      mensagem.textContent = texto;
+      mensagem.style.color = cor;
+    }
+
+    function mostrarLogin() {
+      loginCard.classList.remove("hidden");
+      dashboard.classList.add("hidden");
+    }
+
+    function mostrarDashboard() {
+      loginCard.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+      loadPets();
+      loadAgendamentos();
+    }
+
+    function abrirModal(titulo, texto, botoes = []) {
+      const overlay = document.getElementById("modalOverlay");
+      const modalTitulo = document.getElementById("modalTitulo");
+      const modalTexto = document.getElementById("modalTexto");
+      const modalAcoes = document.getElementById("modalAcoes");
+
+      modalTitulo.textContent = titulo;
+      modalTexto.textContent = texto;
+      modalAcoes.innerHTML = "";
+
+      botoes.forEach(botao => {
+        const btn = document.createElement("button");
+        btn.textContent = botao.texto;
+        btn.className = botao.classe || "btn-blue";
+        btn.onclick = () => {
+          fecharModal();
+          if (botao.acao) botao.acao();
+        };
+        modalAcoes.appendChild(btn);
+      });
+
+      overlay.classList.add("active");
+    }
+
+    function fecharModal() {
+      document.getElementById("modalOverlay").classList.remove("active");
+    }
+
+    function iconePorTipo(tipo) {
+      const tipoNormalizado = String(tipo).toLowerCase();
+
+      if (tipoNormalizado.includes("cachorro")) return "🐶";
+      if (tipoNormalizado.includes("gato")) return "🐱";
+      if (tipoNormalizado.includes("pássaro") || tipoNormalizado.includes("passaro")) return "🐦";
+      if (tipoNormalizado.includes("coelho")) return "🐰";
+      if (tipoNormalizado.includes("hamster")) return "🐹";
+      if (tipoNormalizado.includes("peixe")) return "🐠";
+      return "🐾";
+    }
+
+    function classeStatus(status) {
+      const s = String(status).toLowerCase();
+      if (s.includes("concl")) return "status-concluido";
+      if (s.includes("cancel")) return "status-cancelado";
+      return "status-agendado";
+    }
+
+    function contarTipos(lista) {
+      const contagem = {};
+
+      lista.forEach(pet => {
+        const tipo = pet.tipo.trim();
+        contagem[tipo] = (contagem[tipo] || 0) + 1;
+      });
+
+      return contagem;
+    }
+
+    function atualizarStats(lista) {
+      const tipos = contarTipos(lista);
+      const nomesTipos = Object.keys(tipos);
+      const valoresTipos = Object.values(tipos);
+
+      document.getElementById("totalPets").textContent = lista.length;
+      document.getElementById("totalTipos").textContent = nomesTipos.length;
+      document.getElementById("resultadoBusca").textContent = lista.length;
+
+      if (nomesTipos.length > 0) {
+        let maiorIndice = 0;
+        for (let i = 1; i < valoresTipos.length; i++) {
+          if (valoresTipos[i] > valoresTipos[maiorIndice]) {
+            maiorIndice = i;
+          }
+        }
+        document.getElementById("tipoMaisComum").textContent = nomesTipos[maiorIndice];
+      } else {
+        document.getElementById("tipoMaisComum").textContent = "-";
+      }
+    }
+
+    function renderContagemPorTipo(lista) {
+      const tiposLista = document.getElementById("tiposLista");
+      tiposLista.innerHTML = "";
+
+      const tipos = contarTipos(lista);
+      const nomesTipos = Object.keys(tipos);
+
+      if (nomesTipos.length === 0) {
+        tiposLista.innerHTML = `<div class="vazio" style="width:100%;">Nenhum tipo cadastrado.</div>`;
+        return;
+      }
+
+      nomesTipos.forEach(tipo => {
+        const badge = document.createElement("div");
+        badge.className = "tipo-badge";
+        badge.textContent = `${iconePorTipo(tipo)} ${tipo}: ${tipos[tipo]}`;
+        tiposLista.appendChild(badge);
+      });
+    }
+
+    function gerarGrafico(lista) {
+      const tipos = contarTipos(lista);
+      const labels = Object.keys(tipos);
+      const dados = Object.values(tipos);
+      const ctx = document.getElementById("graficoPets");
+
+      if (grafico) {
+        grafico.destroy();
+      }
+
+      const corTexto = getComputedStyle(document.body).getPropertyValue("--text").trim() || "#e2e8f0";
+
+      grafico = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Quantidade de pets",
+            data: dados,
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              labels: {
+                color: corTexto
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: corTexto
+              },
+              grid: {
+                color: "#334155"
+              }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: corTexto
+              },
+              grid: {
+                color: "#334155"
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function limparFormulario() {
+      document.getElementById("nome").value = "";
+      document.getElementById("tipo").value = "";
+      document.getElementById("dono").value = "";
+    }
+
+    function iniciarEdicao(pet) {
+      editandoPetId = pet.id;
+      document.getElementById("tituloFormulario").textContent = "Editar Pet";
+      document.getElementById("btnSalvar").textContent = "Salvar edição";
+      document.getElementById("btnSalvar").className = "btn-yellow";
+      document.getElementById("btnCancelarEdicao").classList.remove("hidden");
+
+      document.getElementById("nome").value = pet.nome;
+      document.getElementById("tipo").value = pet.tipo;
+      document.getElementById("dono").value = pet.dono;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelarEdicao() {
+      editandoPetId = null;
+      document.getElementById("tituloFormulario").textContent = "Cadastrar Pet";
+      document.getElementById("btnSalvar").textContent = "Cadastrar Pet";
+      document.getElementById("btnSalvar").className = "btn-purple";
+      document.getElementById("btnCancelarEdicao").classList.add("hidden");
+      limparFormulario();
+    }
+
+    async function salvarPet() {
+      try {
+        if (editandoPetId) {
+          await atualizarPet();
+        } else {
+          await addPet();
+        }
+      } catch (erro) {
+        console.error(erro);
+        abrirModal("Erro", "Não foi possível salvar o pet.", [
+          { texto: "Fechar", classe: "btn-red" }
+        ]);
+      }
+    }
+
+    if (token) {
+      mostrarDashboard();
+    } else {
+      mostrarLogin();
+    }
+
+    async function register() {
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value.trim();
+
+      if (!email || !senha) {
+        mostrarMensagem("Preencha email e senha", "red");
+        return;
+      }
+
+      try {
+        const res = await fetch("/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, senha })
+        });
+
+        const data = await res.json();
+        mostrarMensagem(data.message, res.ok ? "lime" : "red");
+      } catch {
+        mostrarMensagem("Erro ao conectar com o servidor", "red");
+      }
+    }
+
+    async function login() {
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value.trim();
+
+      if (!email || !senha) {
+        mostrarMensagem("Preencha email e senha", "red");
+        return;
+      }
+
+      try {
+        const res = await fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, senha })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          mostrarMensagem(data.message, "red");
+          return;
+        }
+
+        token = data.token;
+        localStorage.setItem("token", token);
+        mostrarMensagem("");
+        mostrarDashboard();
+      } catch {
+        mostrarMensagem("Erro ao conectar com o servidor", "red");
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      token = "";
+      petsGlobal = [];
+      agendamentosGlobal = [];
+      editandoPetId = null;
+      if (grafico) {
+        grafico.destroy();
+        grafico = null;
+      }
+      cancelarEdicao();
+      mostrarLogin();
+    }
+
+    async function addPet() {
+      const nome = document.getElementById("nome").value.trim();
+      const tipo = document.getElementById("tipo").value.trim();
+      const dono = document.getElementById("dono").value.trim();
+
+      if (!nome || !tipo || !dono) {
+        abrirModal("Campos obrigatórios", "Preencha nome, tipo e dono.", [
+          { texto: "Fechar", classe: "btn-blue" }
+        ]);
+        return;
+      }
+
+      const res = await fetch("/pets", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": token
+        },
+        body: JSON.stringify({ nome, tipo, dono })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        abrirModal("Erro", data.message, [
+          { texto: "Fechar", classe: "btn-red" }
+        ]);
+        return;
+      }
+
+      limparFormulario();
+      await loadPets();
+
+      abrirModal("Sucesso", "Pet cadastrado com sucesso!", [
+        { texto: "OK", classe: "btn-green" }
+      ]);
+    }
+
+    async function atualizarPet() {
+      const nome = document.getElementById("nome").value.trim();
+      const tipo = document.getElementById("tipo").value.trim();
+      const dono = document.getElementById("dono").value.trim();
+
+      if (!nome || !tipo || !dono) {
+        abrirModal("Campos obrigatórios", "Preencha nome, tipo e dono.", [
+          { texto: "Fechar", classe: "btn-blue" }
+        ]);
+        return;
+      }
+
+      const res = await fetch("/pets/" + editandoPetId, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": token
+        },
+        body: JSON.stringify({ nome, tipo, dono })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        abrirModal("Erro", data.message, [
+          { texto: "Fechar", classe: "btn-red" }
+        ]);
+        return;
+      }
+
+      cancelarEdicao();
+      await loadPets();
+
+      abrirModal("Sucesso", "Pet atualizado com sucesso!", [
+        { texto: "OK", classe: "btn-green" }
+      ]);
+    }
+
+    async function loadPets() {
+      const res = await fetch("/pets", {
+        headers: {
+          "Authorization": token
+        }
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        abrirModal("Sessão encerrada", data.message, [
+          { texto: "OK", classe: "btn-red", acao: logout }
+        ]);
+        return;
+      }
+
+      petsGlobal = data;
+      renderPets(petsGlobal);
+      atualizarStats(petsGlobal);
+      renderContagemPorTipo(petsGlobal);
+      gerarGrafico(petsGlobal);
+    }
+
+    function renderPets(listaPets) {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+
+      if (listaPets.length === 0) {
+        lista.innerHTML = `<div class="vazio">Nenhum pet cadastrado.</div>`;
+        return;
+      }
+
+      listaPets.forEach(pet => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="pet-info">
+            <div class="pet-topo">
+              <span class="icone-pet">${iconePorTipo(pet.tipo)}</span>
+              <strong>${pet.nome}</strong>
+            </div>
+            <span>Dono: ${pet.dono}</span>
+            <span class="pet-tag">${pet.tipo}</span>
+          </div>
+          <div class="acoes">
+            <button class="btn-yellow" onclick='iniciarEdicao(${JSON.stringify(pet).replace(/'/g, "&apos;")})'>Editar</button>
+            <button class="btn-red" onclick="confirmarExclusao(${pet.id})">Excluir</button>
+          </div>
+        `;
+        lista.appendChild(li);
+      });
+    }
+
+    function filtrarPets() {
+      const termo = document.getElementById("busca").value.toLowerCase().trim();
+      const filtrados = petsGlobal.filter(pet =>
+        pet.nome.toLowerCase().includes(termo)
+      );
+
+      renderPets(filtrados);
+      document.getElementById("resultadoBusca").textContent = filtrados.length;
+      renderContagemPorTipo(filtrados);
+      gerarGrafico(filtrados);
+    }
+
+    function limparBusca() {
+      document.getElementById("busca").value = "";
+      renderPets(petsGlobal);
+      atualizarStats(petsGlobal);
+      renderContagemPorTipo(petsGlobal);
+      gerarGrafico(petsGlobal);
+    }
+
+    function confirmarExclusao(id) {
+      abrirModal("Excluir pet", "Tem certeza que deseja excluir este pet?", [
+        { texto: "Cancelar", classe: "btn-gray" },
+        { texto: "Excluir", classe: "btn-red", acao: () => deletePet(id) }
+      ]);
+    }
+
+    async function deletePet(id) {
+      const res = await fetch("/pets/" + id, {
+        method: "DELETE",
+        headers: {
+          "Authorization": token
+        }
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        abrirModal("Erro", data.message, [
+          { texto: "Fechar", classe: "btn-red" }
+        ]);
+        return;
+      }
+
+      await loadPets();
+
+      abrirModal("Sucesso", "Pet excluído com sucesso!", [
+        { texto: "OK", classe: "btn-green" }
+      ]);
+    }
+
+    async function addAgendamento() {
+      try {
+        const pet_nome = document.getElementById("agPetNome").value.trim();
+        const servico = document.getElementById("agServico").value;
+        const data = document.getElementById("agData").value;
+        const horario = document.getElementById("agHorario").value;
+        const observacao = document.getElementById("agObservacao").value.trim();
+        const status = document.getElementById("agStatus").value;
+
+        if (!pet_nome || !servico || !data || !horario) {
+          abrirModal("Campos obrigatórios", "Preencha pet, serviço, data e horário.", [
+            { texto: "Fechar", classe: "btn-blue" }
+          ]);
+          return;
+        }
+
+        const res = await fetch("/agendamentos", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": token
+          },
+          body: JSON.stringify({ pet_nome, servico, data, horario, observacao, status })
+        });
+
+        const dataRes = await res.json();
+
+        if (!res.ok) {
+          abrirModal("Erro", dataRes.message, [
+            { texto: "Fechar", classe: "btn-red" }
+          ]);
+          return;
+        }
+
+        document.getElementById("agPetNome").value = "";
+        document.getElementById("agServico").value = "";
+        document.getElementById("agData").value = "";
+        document.getElementById("agHorario").value = "";
+        document.getElementById("agObservacao").value = "";
+        document.getElementById("agStatus").value = "Agendado";
+
+        await loadAgendamentos();
+
+        abrirModal("Sucesso", "Agendamento criado com sucesso!", [
+          { texto: "OK", classe: "btn-green" }
+        ]);
+      } catch (erro) {
+        console.error(erro);
+        abrirModal("Erro", "Não foi possível criar o agendamento.", [
+          { texto: "Fechar", classe: "btn-red" }
+        ]);
+      }
+    }
+
+    async function loadAgendamentos() {
+      const res = await fetch("/agendamentos", {
+        headers: {
+          "Authorization": token
+        }
+      });
+
+      const dados = await res.json();
+
+      if (!res.ok) {
+        return;
+      }
+
+      agendamentosGlobal = dados;
+      renderAgendamentos(agendamentosGlobal);
+      renderAgendamentosHoje(agendamentosGlobal);
+    }
+
+    function renderAgendamentos(lista) {
+      const ul = document.getElementById("listaAgendamentos");
+      ul.innerHTML = "";
+
+      if (!lista.length) {
+        ul.innerHTML = `<div class="vazio">Nenhum agendamento cadastrado.</div>`;
+        return;
+      }
+
+      lista.forEach(item => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="pet-info">
+            <div class="pet-topo">
+              <span class="icone-pet">🛁</span>
+              <strong>${item.pet_nome}</strong>
+            </div>
+            <span>Serviço: ${item.servico}</span>
+            <span>Data: ${formatarData(item.data)} às ${item.horario}</span>
+            <span class="status-badge ${classeStatus(item.status)}">Status: ${item.status}</span>
+            <span>${item.observacao ? "Obs: " + item.observacao : ""}</span>
+          </div>
+          <div class="acoes">
+            <button class="btn-blue" onclick="alterarStatusAgendamento(${item.id}, 'Agendado')">Agendado</button>
+            <button class="btn-green" onclick="alterarStatusAgendamento(${item.id}, 'Concluído')">Concluir</button>
+            <button class="btn-yellow" onclick="alterarStatusAgendamento(${item.id}, 'Cancelado')">Cancelar</button>
+            <button class="btn-red" onclick="confirmarExclusaoAgendamento(${item.id})">Excluir</button>
+          </div>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    async function alterarStatusAgendamento(id, status) {
+      const res = await fetch("/agendamentos/" + id + "/status", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": token
+        },
+        body: JSON.stringify({ status })
+      });
+
+      const dados = await res.json();
+
+      if (!res.ok) {
+        abrirModal("Erro", dados.message, [
+          { texto: "Fechar", classe: "btn-red" }
+        ]);
+        return;
+      }
+
+      await loadAgendamentos();
+
+      abrirModal("Sucesso", "Status atualizado com sucesso!", [
+        { texto: "OK", classe: "btn-green" }
+      ]);
+    }
+
+    function filtrarAgendamentosPorData() {
+      const dataFiltro = document.getElementById("filtroData").value;
+
+      if (!dataFiltro) {
+        renderAgendamentos(agendamentosGlobal);
+        return;
+      }
+
+      const filtrados = agendamentosGlobal.filter(item => item.data === dataFiltro);
+      renderAgendamentos(filtrados);
+    }
+
+    function limparFiltroData() {
+      document.getElementById("filtroData").value = "";
+      renderAgendamentos(agendamentosGlobal);
+    }
+
+    function renderAgendamentosHoje(lista) {
+      const ul = document.getElementById("agendamentosHoje");
+      ul.innerHTML = "";
+
+      const hoje = new Date();
+      const ano = hoje.getFullYear();
+      const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+      const dia = String(hoje.getDate()).padStart(2, "0");
+      const hojeFormatado = `${ano}-${mes}-${dia}`;
+
+      const hojeLista = lista.filter(item => item.data === hojeFormatado);
+
+      if (!hojeLista.length) {
+        ul.innerHTML = `<div class="vazio">Nenhum agendamento para hoje.</div>`;
+        return;
+      }
+
+      hojeLista.forEach(item => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="pet-info">
+            <strong>${item.pet_nome}</strong>
+            <span>${item.servico} às ${item.horario}</span>
+            <span class="status-badge ${classeStatus(item.status)}">Status: ${item.status}</span>
+          </div>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    function confirmarExclusaoAgendamento(id) {
+      abrirModal("Excluir agendamento", "Tem certeza que deseja excluir este agendamento?", [
+        { texto: "Cancelar", classe: "btn-gray" },
+        { texto: "Excluir", classe: "btn-red", acao: () => deleteAgendamento(id) }
+      ]);
+    }
+
+    async function deleteAgendamento(id) {
+      const res = await fetch("/agendamentos/" + id, {
+        method: "DELETE",
+        headers: {
+          "Authorization": token
+        }
+      });
+
+      const dados = await res.json();
+
+      if (!res.ok) {
+        abrirModal("Erro", dados.message, [
+          { texto: "Fechar", classe: "btn-red" }
+        ]);
+        return;
+      }
+
+      await loadAgendamentos();
+
+      abrirModal("Sucesso", "Agendamento excluído com sucesso!", [
+        { texto: "OK", classe: "btn-green" }
+      ]);
+    }
+
+    function formatarData(data) {
+      const partes = data.split("-");
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+  </script>
+</body>
+</html>

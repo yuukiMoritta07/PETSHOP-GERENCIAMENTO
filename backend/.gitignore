@@ -1,0 +1,18 @@
+# Dependências
+node_modules/
+
+# Banco de dados local
+petshop.db
+
+# Variáveis de ambiente (SEGREDOS)
+.env
+
+# Logs
+*.log
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# VS Code (opcional)
+.vscode/
